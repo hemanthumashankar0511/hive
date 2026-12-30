@@ -911,14 +911,6 @@ public class TestAcidUtils {
       return null;
     }
     @Override
-    public void addOrcAcidFormatFile(FileStatus fStatus) {
-      // this method is not used by the tests, no need to add an implementation
-    }
-    @Override
-    public FileStatus getOrcAcidFormatFile() {
-      return null;
-    }
-    @Override
     public void addMetadataFile(FileStatus fStatus) {
       // this method is not used by the tests, no need to add an implementation
     }
@@ -935,44 +927,12 @@ public class TestAcidUtils {
       // this method is not used by the tests, no need to add an implementation
     }
     @Override
-    public Long getFileId() {
-      return null;
-    }
-    @Override
-    public Boolean isRawFormat() {
-      return null;
-    }
-    @Override
-    public void setIsRawFormat(boolean isRawFormat) {
-      // this method is not used by the tests, no need to add an implementation
-    }
-    @Override
-    public Boolean isBase() {
-      return null;
-    }
-    @Override
-    public void setIsBase(boolean isBase) {
-      // this method is not used by the tests, no need to add an implementation
-    }
-    @Override
     public Boolean isValidBase() {
       return null;
     }
     @Override
     public void setIsValidBase(boolean isValidBase) {
       // this method is not used by the tests, no need to add an implementation
-    }
-    @Override
-    public Boolean isCompactedBase() {
-      return null;
-    }
-    @Override
-    public void setIsCompactedBase(boolean isCompactedBase) {
-      // this method is not used by the tests, no need to add an implementation
-    }
-    @Override
-    public boolean contains(Path path) {
-      return false;
     }
   }
 

@@ -1586,14 +1586,9 @@ public class AcidUtils {
               parentDirPath = parentDirPath.getParent();
             }
             HdfsDirSnapshot dirSnapshot = addToSnapshot(dirToSnapshots, parentDirPath);
-            // We're not filtering out the metadata file and acid format file,
-            // as they represent parts of a valid snapshot
-            // We're not using the cached values downstream, but we can potentially optimize more in a follow-up task
             if (fStatus.getPath().toString().contains(MetaDataFile.METADATA_FILE)) {
               dirSnapshot.addMetadataFile(fStatus);
-            } else if (fStatus.getPath().toString().contains(OrcAcidVersion.ACID_FORMAT)) {
-              dirSnapshot.addOrcAcidFormatFile(fStatus);
-            } else {
+            } else if (!fStatus.getPath().toString().contains(OrcAcidVersion.ACID_FORMAT)) {
               dirSnapshot.addFile(fStatus);
             }
           }
@@ -1617,15 +1612,11 @@ public class AcidUtils {
   /**
    * DFS dir listing.
    * Captures a dir and the corresponding list of files it contains,
-   * with additional properties about the dir (like isBase etc)
+   * with additional properties about the dir (e.g. metadata and valid-base cache).
    *
    */
   public interface HdfsDirSnapshot {
     public Path getPath();
-
-    public void addOrcAcidFormatFile(FileStatus fStatus);
-
-    public FileStatus getOrcAcidFormatFile();
 
     public void addMetadataFile(FileStatus fStatus);
 
@@ -1636,43 +1627,16 @@ public class AcidUtils {
 
     public void addFile(FileStatus file);
 
-    // File id or null
-    public Long getFileId();
-
-    public Boolean isRawFormat();
-
-    public void setIsRawFormat(boolean isRawFormat);
-
-    public Boolean isBase();
-
-    public void setIsBase(boolean isBase);
-
     Boolean isValidBase();
 
     public void setIsValidBase(boolean isValidBase);
-
-    Boolean isCompactedBase();
-
-    public void setIsCompactedBase(boolean isCompactedBase);
-
-    boolean contains(Path path);
   }
 
   public static class HdfsDirSnapshotImpl implements HdfsDirSnapshot {
     private Path dirPath;
     private FileStatus metadataFStatus = null;
-    private FileStatus orcAcidFormatFStatus = null;
     private List<FileStatus> files = new ArrayList<FileStatus>();
-    private Long fileId = null;
-    private Boolean isRawFormat = null;
-    private Boolean isBase = null;
     private Boolean isValidBase = null;
-    private Boolean isCompactedBase = null;
-
-    public HdfsDirSnapshotImpl(Path path, List<FileStatus> files) {
-      this.dirPath = path;
-      this.files = files;
-    }
 
     public HdfsDirSnapshotImpl(Path path) {
       this.dirPath = path;
@@ -1694,58 +1658,13 @@ public class AcidUtils {
     }
 
     @Override
-    public Long getFileId() {
-      return fileId;
-    }
-
-    @Override
-    public Boolean isRawFormat() {
-      return isRawFormat;
-    }
-
-    @Override
-    public void setIsRawFormat(boolean isRawFormat) {
-       this.isRawFormat = isRawFormat;
-    }
-
-    @Override
-    public Boolean isBase() {
-      return isBase;
-    }
-
-    @Override
     public Boolean isValidBase() {
       return isValidBase;
     }
 
     @Override
-    public Boolean isCompactedBase() {
-      return isCompactedBase;
-    }
-
-    @Override
-    public void setIsBase(boolean isBase) {
-      this.isBase = isBase;
-    }
-
-    @Override
     public void setIsValidBase(boolean isValidBase) {
       this.isValidBase = isValidBase;
-    }
-
-    @Override
-    public void setIsCompactedBase(boolean isCompactedBase) {
-      this.isCompactedBase = isCompactedBase;
-    }
-
-    @Override
-    public void addOrcAcidFormatFile(FileStatus fStatus) {
-      this.orcAcidFormatFStatus = fStatus;
-    }
-
-    @Override
-    public FileStatus getOrcAcidFormatFile() {
-      return orcAcidFormatFStatus;
     }
 
     @Override
@@ -1756,16 +1675,6 @@ public class AcidUtils {
     @Override
     public FileStatus getMetadataFile() {
       return metadataFStatus;
-    }
-
-    @Override
-    public boolean contains(Path path) {
-      for (FileStatus fileStatus: getFiles()) {
-        if (fileStatus.getPath().equals(path)) {
-          return true;
-        }
-      }
-      return false;
     }
 
     @Override
